@@ -181,4 +181,19 @@ export function registerExtendedApiTools(server: McpServer, client: AxiosInstanc
     inputSchema: z.object({ threadId: z.string(), limit: z.number().int().min(1).max(100).default(20), after: z.string().optional() }).strict(),
     annotations: READ,
   }, async ({ threadId, limit, after }) => respond(await ext.listThreadMessages(client, threadId, limit, after)));
+
+  server.registerTool("hubspot_send_thread_message", {
+    title: "Send HubSpot Conversation Message",
+    description: "Send a message into an existing inbox conversation thread, replying as the given actor (a HubSpot user or bot — find valid actor IDs from existing messages via hubspot_list_thread_messages). Sends live to the thread's channel (email, chat widget, etc.) — confirm the target thread with the user first.",
+    inputSchema: z.object({
+      threadId: z.string(),
+      text: z.string().describe("Plain-text message body"),
+      richText: z.string().optional().describe("HTML-formatted message body, if the channel supports it"),
+      senderActorId: z.string().describe("Actor ID to send as, e.g. 'A-12345' for a HubSpot user. Look this up from existing thread messages."),
+      channelId: z.string().optional(),
+      channelAccountId: z.string().optional(),
+      subject: z.string().optional().describe("Subject line, for email-based threads"),
+    }).strict(),
+    annotations: WRITE,
+  }, async ({ threadId, ...msg }) => respond(await ext.sendThreadMessage(client, threadId, msg)));
 }
