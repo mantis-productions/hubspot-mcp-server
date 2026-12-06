@@ -2,11 +2,13 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { CMS_TOOLS } from "./cms-tools.js";
 import { CRM_EXTRA_TOOLS } from "./crm-extras-tools.js";
 import { CRM_GENERIC_TOOLS } from "./crm-generic-tools.js";
+import { EXTENDED_API_TOOLS } from "./extended-apis-tools.js";
 
 export const HUBSPOT_TOOLS: Anthropic.Tool[] = [
   ...CMS_TOOLS,
   ...CRM_EXTRA_TOOLS,
   ...CRM_GENERIC_TOOLS,
+  ...EXTENDED_API_TOOLS,
 
   // ── Contacts ──────────────────────────────────────────────────────────────
 

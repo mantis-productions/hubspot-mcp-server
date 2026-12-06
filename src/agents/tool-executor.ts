@@ -3,6 +3,7 @@ import { ASSOCIATION_TYPES, DEFAULT_CONTACT_PROPERTIES, DEFAULT_COMPANY_PROPERTI
 import { executeCmsTool, isCmsTool } from "./cms-tools.js";
 import { executeCrmExtraTool, isCrmExtraTool } from "./crm-extras-tools.js";
 import { executeCrmGenericTool, isCrmGenericTool } from "./crm-generic-tools.js";
+import { executeExtendedApiTool, isExtendedApiTool } from "./extended-apis-tools.js";
 import { prop } from "../services/hubspot-client.js";
 import {
   setStageRequirements,
@@ -105,6 +106,7 @@ export async function executeTool(
   if (isCmsTool(toolName)) return executeCmsTool(client, toolName, input);
   if (isCrmExtraTool(toolName)) return executeCrmExtraTool(client, toolName, input);
   if (isCrmGenericTool(toolName)) return executeCrmGenericTool(client, toolName, input);
+  if (isExtendedApiTool(toolName)) return executeExtendedApiTool(client, toolName, input);
 
   switch (toolName) {
     // ── Contacts ─────────────────────────────────────────────────────────────
