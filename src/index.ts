@@ -13,6 +13,7 @@ import { registerDealTools } from "./tools/deals.js";
 import { registerSearchTools } from "./tools/search.js";
 import { registerCmsTools } from "./tools/cms.js";
 import { registerCrmExtraTools } from "./tools/crm-extras.js";
+import { registerCrmGenericTools } from "./tools/crm-generic.js";
 import { runAgent } from "./agents/hubspot-agent.js";
 
 // ── Bootstrap ─────────────────────────────────────────────────────────────────
@@ -52,6 +53,7 @@ function buildServer(): McpServer {
   registerSearchTools(server, client);
   registerCmsTools(server, client);
   registerCrmExtraTools(server, client);
+  registerCrmGenericTools(server, client);
 
   return server;
 }
