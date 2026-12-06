@@ -50,6 +50,11 @@ export const EXTENDED_API_TOOLS: Anthropic.Tool[] = [
   tool("hubspot_list_conversation_threads", "List inbox conversation threads (read-only).", page),
   tool("hubspot_get_conversation_thread", "Get a single conversation thread's metadata (read-only).", { threadId: str("Thread ID") }, ["threadId"]),
   tool("hubspot_list_thread_messages", "List the messages in a conversation thread (read-only).", { threadId: str("Thread ID"), limit: { type: "number" }, after: str("Cursor") }, ["threadId"]),
+  tool("hubspot_send_thread_message", "Send a message into an existing inbox conversation thread, replying as the given actor (a HubSpot user or bot — find valid actor IDs from existing messages via hubspot_list_thread_messages). Sends live to the thread's channel (email, chat widget, etc.) — confirm the target thread with the user before sending.", {
+    threadId: str("Thread ID"), text: str("Plain-text message body"), richText: str("HTML-formatted message body, if the channel supports it"),
+    senderActorId: str("Actor ID to send as, e.g. 'A-12345' for a HubSpot user. Look this up from existing thread messages."),
+    channelId: str("Channel ID"), channelAccountId: str("Channel account ID"), subject: str("Subject line, for email-based threads"),
+  }, ["threadId", "text", "senderActorId"]),
 ];
 
 const NAMES = new Set(EXTENDED_API_TOOLS.map((t) => t.name));
@@ -81,6 +86,10 @@ export async function executeExtendedApiTool(c: AxiosInstance, name: string, i: 
     case "hubspot_list_conversation_threads": return ext.listConversationThreads(c, i.limit, i.after);
     case "hubspot_get_conversation_thread": return ext.getConversationThread(c, i.threadId);
     case "hubspot_list_thread_messages": return ext.listThreadMessages(c, i.threadId, i.limit, i.after);
+    case "hubspot_send_thread_message": {
+      const { threadId, ...msg } = i;
+      return ext.sendThreadMessage(c, threadId, msg as ext.SendThreadMessageInput);
+    }
 
     default: throw new Error(`Unknown tool: ${name}`);
   }

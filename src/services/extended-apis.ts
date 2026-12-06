@@ -115,3 +115,25 @@ export async function getConversationThread(c: AxiosInstance, threadId: string) 
 export async function listThreadMessages(c: AxiosInstance, threadId: string, limit = 20, after?: string) {
   return (await c.get(`/conversations/v3/conversations/threads/${threadId}/messages`, { params: { limit, after } })).data;
 }
+
+export interface SendThreadMessageInput {
+  text: string;
+  richText?: string;
+  senderActorId: string;
+  channelId?: string;
+  channelAccountId?: string;
+  subject?: string;
+}
+
+export async function sendThreadMessage(c: AxiosInstance, threadId: string, msg: SendThreadMessageInput) {
+  const body: Record<string, unknown> = {
+    type: "MESSAGE",
+    text: msg.text,
+    senderActorId: msg.senderActorId,
+  };
+  if (msg.richText) body.richText = msg.richText;
+  if (msg.subject) body.subject = msg.subject;
+  if (msg.channelId) body.channelId = msg.channelId;
+  if (msg.channelAccountId) body.channelAccountId = msg.channelAccountId;
+  return (await c.post(`/conversations/v3/conversations/threads/${threadId}/messages`, body)).data;
+}
